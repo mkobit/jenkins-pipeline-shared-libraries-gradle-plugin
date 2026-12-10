@@ -27,7 +27,7 @@ jobs:
           java-version: '17'
           distribution: temurin
 
-      - uses: gradle/actions/setup-gradle@v6.2.0
+      - uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Attach artifacts to the draft release
         if: github.event_name == 'push'
