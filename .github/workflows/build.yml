@@ -15,16 +15,6 @@ on:
       - '.github/workflows/release.yml'
       - '.github/workflows/pr-title-check.yml'
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE.txt'
-      - '.gitignore'
-      - 'release-please-config.json'
-      - '.release-please-manifest.json'
-      - '.github/dependabot.yml'
-      - '.github/workflows/release-please.yml'
-      - '.github/workflows/release.yml'
-      - '.github/workflows/pr-title-check.yml'
   workflow_dispatch:
 
 permissions: {}
@@ -44,8 +34,8 @@ jobs:
       gradle-version: ${{ steps.gen.outputs.gradle-version }}
       java-version: ${{ steps.gen.outputs.java-version }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: 17
       - name: Generate build config
@@ -67,8 +57,8 @@ jobs:
       jenkins-matrix: ${{ steps.gen.outputs.jenkins-matrix }}
       examples-matrix: ${{ steps.gen.outputs.examples-matrix }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: 17
       - name: Generate matrices
@@ -102,8 +92,8 @@ jobs:
     env:
       DEVELOCITY_PUBLISH: "1"
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
       - name: Compile, style, and unit tests
@@ -112,7 +102,7 @@ jobs:
         run: ./gradlew assemble validatePlugins functionalTest
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'build/test-results/**/*.xml'
           check_name: 'Test results — Gate'
@@ -130,15 +120,15 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix-gen.outputs.gradle-matrix) }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
       - name: Functional tests (Gradle ${{ matrix.gradle }})
         run: ./gradlew functionalTest${{ matrix.task-suffix }}
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'build/test-results/**/*.xml'
           check_name: 'Test results — Gradle ${{ matrix.gradle }}'
@@ -164,8 +154,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: git config --system core.longpaths true
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
       - name: Unit tests
@@ -174,7 +164,7 @@ jobs:
         run: ./gradlew functionalTest --continue
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'build/test-results/**/*.xml'
           check_name: 'Test results — ${{ matrix.os }}'
@@ -192,15 +182,15 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix-gen.outputs.jenkins-matrix) }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
       - name: Jenkins compat tests (Jenkins ${{ matrix.jenkins-lts }})
         run: ./gradlew functionalTest${{ matrix.task-suffix }}
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'build/test-results/**/*.xml'
           check_name: 'Test results — Jenkins ${{ matrix.jenkins-lts }}'
@@ -218,8 +208,8 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix-gen.outputs.java-matrix) }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
           cache-read-only: "true"
@@ -227,7 +217,7 @@ jobs:
         run: ./gradlew functionalTest${{ matrix.task-suffix }} --continue
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'build/test-results/**/*.xml'
           check_name: 'Test results — Java ${{ matrix.java }}'
@@ -245,19 +235,31 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix-gen.outputs.examples-matrix) }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: ./.github/actions/setup-env
+      - uses: actions/checkout@v7.0.0
+      - uses: $/.github/actions/setup-env
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
       - name: Check (${{ matrix.example }})
         run: ./gradlew :examples:example-${{ matrix.example }} --console=plain
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@d9f48fc87bc235f7e214acf696ca5abc0a986f16
+        uses: mikepenz/action-junit-report@v6.4.2
         with:
           report_paths: 'examples/${{ matrix.example }}/build/test-results/**/*.xml'
           check_name: 'Test results — example/${{ matrix.example }}'
           fail_on_failure: false
+
+  required-build:
+    name: Required build
+    if: always()
+    needs: [build-config, matrix-gen, gate, gradle-compat, platform-compat, jenkins-compat, java-compat, examples]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every build job to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$JOB_RESULTS"
 
   dependency-submission:
     name: Submit dependency graph
@@ -268,12 +270,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: actions/setup-java@1bcf9fb12cf4aa7d266a90ae39939e61372fe520
+      - uses: actions/checkout@v7.0.0
+      - uses: actions/setup-java@v5.4.0
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
           distribution: temurin
-      - uses: gradle/actions/dependency-submission@3f131e8634966bd73d06cc69884922b02e6faf92
+      - uses: gradle/actions/dependency-submission@v6.2.0
         with:
           # See settings.gradle.kts: root includeBuild()s every examples/* dir, and each one
           # includes root back via pluginManagement, so ForceDependencyResolutionPlugin's
