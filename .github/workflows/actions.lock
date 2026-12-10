@@ -9,13 +9,13 @@ workflows:
         - 'actions/setup-java@v6.2.0'
         - 'gradle/actions@v6.1.0'
         - 'gradle/actions@v6.4.1'
-        - 'mikepenz/action-junit-report@v6.4.2'
+        - 'mikepenz/action-junit-report@v6.7.1'
     '.github/workflows/composite-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.2.0'
         - 'gradle/actions@v6.4.1'
     '.github/workflows/pr-title-check.yml':
-        - 'amannn/action-semantic-pull-request@v6.1.1'
+        - 'amannn/action-semantic-pull-request@v6.1.2'
     '.github/workflows/release-please.yml':
         - 'googleapis/release-please-action@v5.0.0'
     '.github/workflows/release.yml':
@@ -40,9 +40,9 @@ dependencies:
         commit: 'sha1-77dd5b2ce225ea11469928ac317850245a74ae78'
         owner_id: 44036562
         repo_id: 196057608
-    'amannn/action-semantic-pull-request@v6.1.1':
-        ref: 'v6.1.1'
-        commit: 'sha1-48f256284bd46cdaab1048c3721360e808335d50'
+    'amannn/action-semantic-pull-request@v6.1.2':
+        ref: 'v6.1.2'
+        commit: 'sha1-2252a14e810aa9b85c2d560bd7070c802206ecf6'
         owner_id: 4038316
         repo_id: 220418983
     'googleapis/release-please-action@v5.0.0':
@@ -60,8 +60,8 @@ dependencies:
         commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
         owner_id: 124156
         repo_id: 743626948
-    'mikepenz/action-junit-report@v6.4.2':
-        ref: 'v6.4.2'
-        commit: 'sha1-d9f48fc87bc235f7e214acf696ca5abc0a986f16'
+    'mikepenz/action-junit-report@v6.7.1':
+        ref: 'v6.7.1'
+        commit: 'sha1-a16be3a69023e9bd7e748ede768b3282ea7b30ce'
         owner_id: 1476232
         repo_id: 330384746
