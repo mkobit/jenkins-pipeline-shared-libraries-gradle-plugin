@@ -16,6 +16,7 @@ import org.gradle.api.tasks.compile.GroovyCompile
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.*
 import org.gradle.language.base.plugins.LifecycleBasePlugin
+import org.gradle.util.GradleVersion
 import kotlin.io.path.outputStream
 
 plugins {
@@ -251,10 +252,11 @@ val groovyCompilerImportsConfig =
       }
   }
   """.trimIndent()
+val groovyImportsConfigFile = layout.buildDirectory.file("tmp/compileGroovyConfig/jenkins-imports.groovy")
 val generateGroovyImportsConfig =
   tasks.register("generateGroovyImportsConfig") {
     description = "Writes a Groovy compiler configuration script that adds Jenkins pipeline default imports"
-    val output = layout.buildDirectory.file("tmp/compileGroovyConfig/jenkins-imports.groovy")
+    val output = groovyImportsConfigFile
     // Capture script-level val into a local before doLast so the action lambda does not pull in
     // the surrounding script object — required for configuration cache compatibility.
     val content = groovyCompilerImportsConfig
@@ -268,11 +270,12 @@ val generateGroovyImportsConfig =
   }
 tasks.named<GroovyCompile>("compileGroovy") {
   inputs.files(generateGroovyImportsConfig)
-  // Capture into a local Provider so the doFirst action lambda does not reference the script-level
-  // TaskProvider — required for configuration cache compatibility.
-  val configScriptFile = generateGroovyImportsConfig.map { it.outputs.files.singleFile }
-  doFirst {
-    groovyOptions.configurationScript = configScriptFile.get()
+  // Set at configuration time: Gradle 9.7+ finalizes GroovyCompileOptions.configurationScriptFile
+  // before execution (doFirst fails), while Gradle < 9.7 only exposes configurationScript: File.
+  if (GradleVersion.current() >= GradleVersion.version("9.7")) {
+    groovyOptions.configurationScriptFile.set(groovyImportsConfigFile)
+  } else {
+    groovyOptions.configurationScript = groovyImportsConfigFile.get().asFile
   }
 }
 
