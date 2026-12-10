@@ -275,7 +275,7 @@ jobs:
         with:
           java-version: ${{ needs.build-config.outputs.java-version }}
           distribution: temurin
-      - uses: gradle/actions/dependency-submission@v6.2.0
+      - uses: gradle/actions/dependency-submission@v6.4.1
         with:
           # See settings.gradle.kts: root includeBuild()s every examples/* dir, and each one
           # includes root back via pluginManagement, so ForceDependencyResolutionPlugin's
