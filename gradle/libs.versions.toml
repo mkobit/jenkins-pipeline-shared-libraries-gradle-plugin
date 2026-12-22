@@ -1,11 +1,11 @@
 [versions]
-dokka = "2.2.0"
+dokka = "2.3.0"
 foojay = "1.0.0"
 junit-jupiter = "6.0.3"
 kotest = "6.2.7"
 mockk = "1.14.11"
 plugin-publish = "2.2.1"
-spotless = "8.10.2"
+spotless = "8.12.0"
 
 [libraries]
 kotest-assertions = { module = "io.kotest:kotest-assertions-core" }
