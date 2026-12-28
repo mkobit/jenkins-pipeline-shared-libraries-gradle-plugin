@@ -32,7 +32,7 @@ gradlePlugin {
     named("com.mkobit.jenkins.pipelines.shared-library") {
       displayName = "Jenkins Pipeline Shared Library Development"
       description = "Configures and sets up a Gradle project for development and testing of a Jenkins Pipeline shared library"
-      tags = listOf("jenkins", "pipeline", "shared library")
+      tags = listOf("jenkins", "pipeline", "shared-library")
       compatibility {
         features {
           configurationCache = true
