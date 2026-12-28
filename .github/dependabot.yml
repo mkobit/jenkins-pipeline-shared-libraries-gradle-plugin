@@ -93,7 +93,10 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" covers only .github/workflows, so list each composite action directory.
+    directories:
+      - "/"
+      - "/.github/actions/setup-env"
     schedule:
       interval: "quarterly"
     labels:

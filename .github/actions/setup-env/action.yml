@@ -13,10 +13,10 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-java@v5.2.0
+    - uses: actions/setup-java@v6.3.0
       with:
         java-version: ${{ inputs.java-version }}
         distribution: temurin
-    - uses: gradle/actions/setup-gradle@v6.1.0
+    - uses: gradle/actions/setup-gradle@v6.4.1
       with:
         cache-read-only: ${{ inputs.cache-read-only }}
