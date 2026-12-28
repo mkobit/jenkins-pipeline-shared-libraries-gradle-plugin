@@ -3,7 +3,12 @@
 ## One-time setup
 
 Get an API key from [plugins.gradle.org](https://plugins.gradle.org/user/profile) under API Keys.
-Add `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` as repository secrets in Settings → Secrets → Actions.
+Add the secrets to their environments in Settings → Environments.
+
+| Environment | Allowed refs | Secrets |
+|---|---|---|
+| `gradle-publish` | `main` branch, `v*` tags | `GRADLE_PUBLISH_KEY`, `GRADLE_PUBLISH_SECRET` |
+| `release-please` | `main` branch | `RELEASE_PLEASE_TOKEN` |
 
 ## Normal release
 
@@ -27,5 +32,10 @@ Merging the release PR triggers the Release workflow, which publishes to the Gra
 
 ## Manual re-trigger
 
-If the Release workflow fails after a release PR is merged, re-run it from the Actions tab → Release → Run workflow.
-Leave the version field blank to read from `gradle.properties`, or supply it explicitly to verify it matches.
+If the Release workflow fails after a release PR is merged, open the failed run in the Actions tab and select Re-run failed jobs.
+This attaches the JARs, publishes to the Gradle Plugin Portal, and publishes the draft GitHub Release.
+GitHub permits a re-run for 30 days after the first run.
+
+You can also use Run workflow and select a `vX.Y.Z` tag.
+A manual run only publishes to the Gradle Plugin Portal; it does not change the GitHub Release.
+A manual run from a branch fails before it publishes.
