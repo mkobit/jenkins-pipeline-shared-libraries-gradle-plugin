@@ -1,14 +1,19 @@
 ## Spock example
 
-Demonstrates Spock 2.x as the integration-test framework for a Jenkins shared library, exercised against a real Jenkins instance via `JenkinsRule`.
+Demonstrates Spock as the integration-test framework for a Jenkins shared library, exercised against a real Jenkins instance via `JenkinsRule`.
 
-### Known limitation — `sandbox=true` (issue #159)
+| Suite | Spock | Sandbox |
+|---|---|---|
+| `integrationTest` | 2.x, Groovy 3.0, JUnit Platform | `sandbox=false` only |
+| `sandboxIntegrationTest` | 1.3, Groovy 2.4, JUnit 4 | `sandbox=true` and `sandbox=false` |
 
-Spock 2.x brings `groovy:3.x` onto the test classpath while Jenkins still bundles `groovy-all:2.4.21` in the WAR.
-With `sandbox=true` the CPS transformer runs inside the test JVM and generates bytecode that the JVM rejects.
-With `sandbox=false` the transformer is bypassed and tests run cleanly.
+### Select a Spock version
 
-`SandboxLimitationPinSpec` pins the current failure mode.
-When the constraint clears upstream (Jenkins drops `groovy-all`, or a Spock variant lands with Groovy 2.x compat) the pin will start failing — that is the signal to revisit issue #159 and enable `sandbox=true` here.
+Jenkins runs Groovy 2.4.21, and Spock 2.x brings Groovy 3 onto the test classpath.
+With both versions present, a `sandbox=true` pipeline fails with "Cannot reference 'toArray' before supertype constructor has been called" (issue #159).
 
-Use `sandbox=true` examples in the `junit-groovy`, `kotest`, and `basic` examples in the meantime; this example uses `sandbox=false` deliberately.
+- To test with the sandbox, use Spock 1.3 for Groovy 2.4. It is an old release and has only JUnit 4 support, but it runs on the same Groovy version as Jenkins.
+- To use Spock 2.x features, set `sandbox=false`.
+
+`SandboxLimitationPinSpec` pins the Spock 2.x failure.
+If that spec starts to fail, the conflict is gone, and `integrationTest` can use `sandbox=true`.

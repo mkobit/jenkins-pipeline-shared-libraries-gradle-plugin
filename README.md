@@ -110,6 +110,7 @@ The [`examples/`](examples/) directory contains standalone Gradle composite buil
 | [`junit-groovy`](examples/junit-groovy) | Unit tests written in Groovy using JenkinsPipelineUnit |
 | [`kotest`](examples/kotest) | Kotlin source with Kotest unit and integration test suites |
 | [`library-resource`](examples/library-resource) | Steps that read files via `libraryResource()` |
+| [`spock`](examples/spock) | Spock 2.x integration tests, and Spock 1.3 for tests with `sandbox=true` |
 | [`peer-libraries`](examples/peer-libraries) | Declaring another shared library as a peer dependency for cross-library step access |
 | [`peer-libraries-composite`](examples/peer-libraries-composite) | Peer libraries across separate Gradle builds via `includeBuild` and GAV notation; transitive nested composite |
 | [`version-catalog`](examples/version-catalog) | Version catalog wiring for plugin versions and Jenkins plugin coordinates |
@@ -219,7 +220,7 @@ tasks.check {
 
 > [!NOTE]
 > Spock 2.x brings Groovy 3.x onto the runtime classpath, which conflicts with the bundled `groovy-all:2.4.21` when `sandbox=true`.
-> Use `sandbox=false` in `CpsFlowDefinition` only for Spock-based suites.
+> For Spock 2.x suites, use `sandbox=false` in `CpsFlowDefinition`. To test with `sandbox=true`, use Spock 1.3 for Groovy 2.4, as the [`spock`](examples/spock) example shows.
 > JUnit-based suites (the default `test` and `integrationTest`) are unaffected and should keep using `sandbox=true`.
 > The restriction applies to every tested LTS line, because Jenkins still bundles Groovy 2.4.21 in 2.580.x. See [issue #159](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/159).
 
@@ -294,7 +295,8 @@ If you see this error, verify that `integrationTest` is configured by the plugin
 The plugin injects `groovy-all:2.4.21` at integration test runtime to satisfy `SandboxInterceptor`.
 Spock 2.x also brings `groovy:3.x` onto the classpath.
 These conflict when `sandbox=true`.
-Use `sandbox=false`. A newer LTS line does not help, because Jenkins still bundles Groovy 2.4.21 in 2.580.x.
+Use `sandbox=false`, or use `spock-core:1.3-groovy-2.4` with JUnit 4 for the specifications that need `sandbox=true`. See the [`spock`](examples/spock) example.
+A newer LTS line does not help, because Jenkins still bundles Groovy 2.4.21 in 2.580.x.
 
 ### `@Grab` in shared library source
 
