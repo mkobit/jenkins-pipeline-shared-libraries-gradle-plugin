@@ -5,9 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/build.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-java@v5.2.0'
         - 'actions/setup-java@v6.3.0'
-        - 'gradle/actions@v6.1.0'
         - 'gradle/actions@v6.4.1'
         - 'mikepenz/action-junit-report@v6.7.1'
     '.github/workflows/composite-test.yml':
@@ -30,11 +28,6 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-java@v5.2.0':
-        ref: 'v5.2.0'
-        commit: 'sha1-be666c2fcd27ec809703dec50e508c2fdc7f6654'
-        owner_id: 44036562
-        repo_id: 196057608
     'actions/setup-java@v6.3.0':
         ref: 'v6.3.0'
         commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
@@ -50,11 +43,6 @@ dependencies:
         commit: 'sha1-45996ed1f6d02564a971a2fa1b5860e934307cf7'
         owner_id: 16785467
         repo_id: 262236530
-    'gradle/actions@v6.1.0':
-        ref: 'v6.1.0'
-        commit: 'sha1-50e97c2cd7a37755bbfafc9c5b7cafaece252f6e'
-        owner_id: 124156
-        repo_id: 743626948
     'gradle/actions@v6.4.1':
         ref: 'v6.4.1'
         commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
