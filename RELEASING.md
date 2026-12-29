@@ -13,7 +13,7 @@ Add the secrets to their environments in Settings → Environments.
 ## Normal release
 
 Merge PRs to `main` using conventional commit prefixes (`feat:`, `fix:`, `deps:`, etc.).
-After each merge, Release Please automatically opens or updates a `chore: release X.Y.Z` PR that bumps `gradle.properties` and updates `CHANGELOG.md`.
+After each merge, Release Please automatically opens or updates a `chore: release X.Y.Z` PR that bumps `gradle/version.gradle.kts` and updates `CHANGELOG.md`.
 Edit the CHANGELOG entry in that PR to customise the release notes before merging.
 Merging the release PR triggers the Release workflow, which publishes to the Gradle Plugin Portal, creates a git tag, and creates a GitHub Release with the built JARs attached.
 
