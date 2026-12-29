@@ -60,10 +60,9 @@ class SharedLibraryPluginShStepTest :
             def call() {
                 node {
                     if (isUnix()) {
-                        // sh step relies on durable-task which is tested to be resolvable
-                        echo "Executing on Unix"
+                        echo "Shell ran on " + sh(script: 'uname -s', returnStdout: true).trim()
                     } else {
-                        echo "Executing on Windows"
+                        echo "Shell ran on " + bat(script: '@echo %OS%', returnStdout: true).trim()
                     }
                 }
             }
@@ -87,16 +86,14 @@ class SharedLibraryPluginShStepTest :
             @WithJenkins
             class RunOsCommandTest {
                 @Test
-                void executesPlatformSpecificLogic(JenkinsRule rule) throws Exception {
+                void runsTheShellOfTheOperatingSystem(JenkinsRule rule) throws Exception {
                     WorkflowJob job = rule.createProject(WorkflowJob.class);
                     job.setDefinition(new CpsFlowDefinition("runOsCommand()", true));
                     WorkflowRun run = rule.buildAndAssertSuccess(job);
                     assertEquals("${jenkins.entry.jenkinsVersion}", Jenkins.VERSION);
-                    if (java.io.File.separatorChar == '/') {
-                        rule.assertLogContains("Executing on Unix", run);
-                    } else {
-                        rule.assertLogContains("Executing on Windows", run);
-                    }
+                    String os = System.getProperty("os.name");
+                    String expected = os.startsWith("Windows") ? "Windows_NT" : os.startsWith("Mac") ? "Darwin" : "Linux";
+                    rule.assertLogContains("Shell ran on " + expected, run);
                 }
             }
             """.trimIndent(),
