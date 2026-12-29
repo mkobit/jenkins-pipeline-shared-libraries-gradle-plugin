@@ -259,6 +259,7 @@ The default Jenkins version changes from 2.479.1 to 2.580.3, and the default too
 Gradle itself can still run on Java 17.
 
 - If you do not set `sharedLibrary { jenkins { ... } }`, install a JDK 21 or let Gradle download it with the [Foojay toolchain resolver](https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention).
+- If you write Groovy or Spock tests with Groovy 3, use Groovy 3.0.25 or Spock 2.4 or later. With Spock 2.3, compilation fails with `Unsupported class file major version 65`.
 - If your Jenkins controller runs an earlier LTS line, [set `version`, `bomVersion`, and the toolchain](#changing-the-jenkins-lts-line) to agree with it.
 - If your controller runs on Java 17, keep a Java 17 toolchain. With Java 21, tests can pass for code that uses an API that the controller does not have.
 
