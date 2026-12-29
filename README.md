@@ -295,6 +295,10 @@ Gradle itself can still run on Java 17.
 
 See the [0.11.0 entry in CHANGELOG.md](CHANGELOG.md) for the full API diff.
 
+Version 0.11.0 removed the `com.mkobit.jenkins.pipelines.jenkins-integration` plugin.
+There is no replacement for its tasks: `retrieveJenkinsGdsl`, `retrieveJenkinsPluginData`, and `retrieveJenkinsVersion`.
+Remove the plugin ID from your build.
+
 ## Troubleshooting
 
 ### `OutOfMemoryError` in a large integration test suite
