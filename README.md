@@ -8,7 +8,7 @@
 |---|---|
 | ![Gradle](https://img.shields.io/badge/Gradle--green?logo=gradle) | ![9.4.1](https://img.shields.io/badge/9.4.1--green) ![9.5.1](https://img.shields.io/badge/9.5.1--green) ![9.6.1](https://img.shields.io/badge/9.6.1--green) ![9.7.1](https://img.shields.io/badge/9.7.1--green) ![9.8.2](https://img.shields.io/badge/9.8.2--green) ![9.9.4](https://img.shields.io/badge/9.9.4--green) |
 | ![Java](https://img.shields.io/badge/Java--orange?logo=openjdk) | ![17](https://img.shields.io/badge/17--orange) ![21](https://img.shields.io/badge/21--orange) ![25](https://img.shields.io/badge/25--orange) |
-| ![Jenkins LTS](https://img.shields.io/badge/Jenkins_LTS--blue?logo=jenkins) | ![2.479.x](https://img.shields.io/badge/2.479.x--blue) ![2.528.x](https://img.shields.io/badge/2.528.x--blue) ![2.541.x](https://img.shields.io/badge/2.541.x--blue) |
+| ![Jenkins LTS](https://img.shields.io/badge/Jenkins_LTS--blue?logo=jenkins) | ![2.479.x](https://img.shields.io/badge/2.479.x--blue) ![2.528.x](https://img.shields.io/badge/2.528.x--blue) ![2.541.x](https://img.shields.io/badge/2.541.x--blue) ![2.555.x](https://img.shields.io/badge/2.555.x--blue) ![2.568.x](https://img.shields.io/badge/2.568.x--blue) ![2.580.x](https://img.shields.io/badge/2.580.x--blue) |
 
 A Gradle plugin for developing and testing [Jenkins Pipeline Shared Libraries](https://jenkins.io/doc/book/pipeline/shared-libraries/).
 
@@ -151,19 +151,41 @@ Jenkins downloads the WAR and plugins on first run; subsequent runs use the Grad
 
 ## Changing the Jenkins LTS line
 
-Set `version` in `sharedLibrary {}` to target a different LTS line:
+Set `version` and `bomVersion` together to target a different LTS line.
+The default BOM version exists only for the default LTS line.
 
 ```kotlin
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21) // required from Jenkins 2.555.1
+    }
+}
+
 sharedLibrary {
     jenkins {
-        version = "2.528.3"
+        version = "2.580.3"
+        bomVersion = "7697.v3f53f37cb_358"
     }
 }
 ```
 
-The plugin derives the BOM module coordinate automatically from `version` (e.g., `2.528.3` → `bom-2.528.x`).
-Renovate keeps the BOM version up to date within the configured LTS line.
-To override the BOM version explicitly, set `bomVersion` as well.
+The plugin selects the BOM module from `version` (e.g., `2.580.3` → `bom-2.580.x`).
+CI starts Jenkins and runs a pipeline with each of these combinations:
+
+| LTS line | `version` | `bomVersion` | Java toolchain |
+|---|---|---|---|
+| 2.479.x (default) | `2.479.1` | `5054.v620b_5d2b_d5e6` | 17 (default) |
+| 2.528.x | `2.528.3` | `6398.v1d26a_dd495e2` | 17 (default) |
+| 2.541.x | `2.541.3` | `6364.v16b_76a_4023c7` | 17 (default) |
+| 2.555.x | `2.555.3` | `7280.ve2096dda_41b_9` | 21 |
+| 2.568.x | `2.568.3` | `7697.v3f53f37cb_358` | 21 |
+| 2.580.x | `2.580.3` | `7697.v3f53f37cb_358` | 21 |
+
+For 2.555.x, do not use BOM versions `7312` to `7499`.
+With Gradle, they select a `workflow-cps` release that needs Jenkins 2.568, and pipelines fail with `NoClassDefFoundError: jenkins/model/menu/event/Event`.
+
+Jenkins 2.555.1 and later [do not support Java 17](https://www.jenkins.io/doc/book/platform-information/support-policy-java/).
+With the default toolchain, compilation against these lines fails with `class file has wrong version 65.0, should be 61.0`.
 
 ## Additional test suites
 
@@ -183,10 +205,10 @@ tasks.check {
 ```
 
 > [!NOTE]
-> Spock 2.x brings Groovy 3.x onto the runtime classpath, which conflicts with the bundled `groovy-all:2.4.21` on Jenkins 2.479.x LTS when `sandbox=true`.
-> Use `sandbox=false` in `CpsFlowDefinition` only for Spock-based suites on 2.479.x.
+> Spock 2.x brings Groovy 3.x onto the runtime classpath, which conflicts with the bundled `groovy-all:2.4.21` when `sandbox=true`.
+> Use `sandbox=false` in `CpsFlowDefinition` only for Spock-based suites.
 > JUnit-based suites (the default `test` and `integrationTest`) are unaffected and should keep using `sandbox=true`.
-> The Spock restriction is expected to lift on Jenkins 2.492.x+ once its internal Groovy 3 migration completes.
+> The restriction applies to every tested LTS line, because Jenkins still bundles Groovy 2.4.21 in 2.580.x. See [issue #159](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/159).
 
 ## Peer libraries
 
@@ -243,12 +265,12 @@ Symptom: `WarExploder` or `JenkinsRule` fails with "WAR not found".
 The plugin injects `jth.jenkins-war.path` automatically.
 If you see this error, verify that `integrationTest` is configured by the plugin (not manually) and that `jenkins-war` is on the `jenkinsPlugin` configuration.
 
-### `groovy-all` conflict with `sandbox=true` and Spock 2.x on Jenkins 2.479.x
+### `groovy-all` conflict with `sandbox=true` and Spock 2.x
 
 The plugin injects `groovy-all:2.4.21` at integration test runtime to satisfy `SandboxInterceptor`.
 Spock 2.x also brings `groovy:3.x` onto the classpath.
 These conflict when `sandbox=true`.
-Use `sandbox=false` on 2.479.x LTS, or move to a 2.492.x+ Jenkins line where the internal Groovy runtime is 3.x.
+Use `sandbox=false`. A newer LTS line does not help, because Jenkins still bundles Groovy 2.4.21 in 2.580.x.
 
 ### `@Grab` in shared library source
 

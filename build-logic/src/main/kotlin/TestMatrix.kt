@@ -14,9 +14,15 @@ open class TestMatrix {
 
   val jenkinsLtsEntries: List<JenkinsLtsEntry> =
     listOf(
-      JenkinsLtsEntry("2.479.x", "2.479.1", "5054.v620b_5d2b_d5e6"),
-      JenkinsLtsEntry("2.528.x", "2.528.3", "6398.v1d26a_dd495e2"),
-      JenkinsLtsEntry("2.541.x", "2.541.3", "6364.v16b_76a_4023c7"),
+      JenkinsLtsEntry("2.479.x", "2.479.1", "5054.v620b_5d2b_d5e6", 17),
+      JenkinsLtsEntry("2.528.x", "2.528.3", "6398.v1d26a_dd495e2", 17),
+      JenkinsLtsEntry("2.541.x", "2.541.3", "6364.v16b_76a_4023c7", 17),
+      // Jenkins requires Java 21 from this line.
+      // Later 2.555.x BOMs (7312 to 7499) pin the workflow-cps "tests" JAR to a release for Jenkins 2.568.
+      // Gradle applies the highest version to the whole module, and then Jenkins 2.555 cannot run a pipeline.
+      JenkinsLtsEntry("2.555.x", "2.555.3", "7280.ve2096dda_41b_9", 21),
+      JenkinsLtsEntry("2.568.x", "2.568.3", "7697.v3f53f37cb_358", 21),
+      JenkinsLtsEntry("2.580.x", "2.580.3", "7697.v3f53f37cb_358", 21),
     )
 
   /** CI fan-out variants: one per Gradle version, Jenkins LTS, and additional Java version. */
