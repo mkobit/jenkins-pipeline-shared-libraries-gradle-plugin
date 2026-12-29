@@ -123,7 +123,7 @@ class SharedLibraryPluginSmokeTest :
           result.task(":generateLocalLibraryFiles") shouldNotBeNull { outcome shouldBe TaskOutcome.SUCCESS }
           dir
             .resolve(
-              "build/generated-src/integrationTest/java/com/mkobit/jenkins/pipelines/testing/SharedLibraryAutoRegistrar.java",
+              "build/generated-src/localLibraryRetriever/java/com/mkobit/jenkins/pipelines/testing/SharedLibraryAutoRegistrar.java",
             ).exists() shouldBe false
         }
       }
