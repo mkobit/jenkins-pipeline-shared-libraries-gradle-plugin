@@ -17,9 +17,18 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: gradle-publish
     permissions:
       contents: write
     steps:
+      # A manual run can select any ref. Publish only from a release tag.
+      - name: Require a release tag
+        run: |
+          if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            printf 'Publish only from a vX.Y.Z tag, not from %s.\n' "$GITHUB_REF" >&2
+            exit 1
+          fi
+
       - uses: actions/checkout@v7.0.1
 
       # Use the same setup-gradle version as the build jobs. The cache key prefix depends on

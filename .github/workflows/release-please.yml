@@ -11,6 +11,7 @@ jobs:
   release-please:
     name: Manage release PR
     runs-on: ubuntu-latest
+    environment: release-please
     timeout-minutes: 10
     permissions:
       contents: write
