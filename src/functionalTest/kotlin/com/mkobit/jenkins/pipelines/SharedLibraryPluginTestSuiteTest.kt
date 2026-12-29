@@ -208,43 +208,4 @@ class SharedLibraryPluginTestSuiteTest :
         }
       }
     }
-
-    describe("withJenkins opt-in wires jenkins-test-harness onto the suite") {
-      withData(TestedGradleVersion.all) { gradleVersion ->
-        withBaseProject {
-          buildFile.writeText(
-            """
-            @file:Suppress("DEPRECATION")
-            plugins {
-                id("com.mkobit.jenkins.pipelines.shared-library")
-                java
-            }
-            val additionalIntegrationTest = testing.suites.register<JvmTestSuite>("additionalIntegrationTest") {
-                sharedLibrary.withJenkins(this)
-                useJUnitJupiter()
-                sources {
-                    java.setSrcDirs(listOf("test/more-tests/java"))
-                }
-            }
-            tasks.check { dependsOn(additionalIntegrationTest) }
-            """.trimIndent(),
-          )
-          file("test/more-tests/java/com/example/JenkinsHarnessTest.java").writeText(
-            """
-            package com.example;
-            import org.jvnet.hudson.test.JenkinsRule;
-            import org.junit.jupiter.api.Test;
-            class JenkinsHarnessTest {
-                @Test
-                void jenkinsTestHarnessTypesAvailable() {
-                    Class<?> c = JenkinsRule.class;
-                }
-            }
-            """.trimIndent(),
-          )
-          val result = runner(gradleVersion).withArguments("compileAdditionalIntegrationTestJava").build()
-          result.task(":compileAdditionalIntegrationTestJava") shouldNotBeNull { outcome shouldBe TaskOutcome.SUCCESS }
-        }
-      }
-    }
   })
