@@ -1,7 +1,7 @@
 package com.mkobit.jenkins.pipelines
 
 /**
- * Default versions shipped with the plugin, corresponding to the Jenkins 2.479.x LTS line.
+ * Default versions shipped with the plugin, corresponding to the Jenkins 2.580.x LTS line.
  *
  * These are the values wired into every consumer project unless overridden via:
  *   sharedLibrary { jenkins { version = "..."; bomVersion = "..." } }
@@ -9,8 +9,11 @@ package com.mkobit.jenkins.pipelines
  * Unrelated to any versions a consumer declares in their own build for compilation or IDE support.
  */
 object SharedLibraryDefaults {
-  const val CORE_VERSION = "2.479.1"
-  const val BOM_VERSION = "5054.v620b_5d2b_d5e6"
+  const val CORE_VERSION = "2.580.3"
+  const val BOM_VERSION = "7697.v3f53f37cb_358"
+
+  /** Java toolchain for the library and its tests. Jenkins requires Java 21 from 2.555.1. */
+  internal const val JAVA_VERSION = 21
 
   /**
    * Minimum `jenkins-test-harness` version wired into Jenkins test suites.
@@ -22,7 +25,7 @@ object SharedLibraryDefaults {
   const val PIPELINE_UNIT_VERSION = "1.29"
 
   /**
-   * Full `groovy-all` coordinate matching Jenkins 2.479.x's bundled Groovy runtime.
+   * Full `groovy-all` coordinate matching Jenkins 2.580.x's bundled Groovy runtime.
    * Internal — subject to change once the Groovy 3 / 2.492.x strategy is resolved.
    */
   internal const val GROOVY_ALL_COORDINATES = "org.codehaus.groovy:groovy-all:2.4.21"

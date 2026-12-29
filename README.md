@@ -49,7 +49,7 @@ The plugin configures by convention:
 - `test/integration/` → `integrationTest` suite with `jenkins-test-harness`
 
 No `sharedLibrary {}` block is required for the default configuration.
-The default Jenkins line is 2.479.x LTS — see [Changing the Jenkins LTS line](#changing-the-jenkins-lts-line) to target a different version.
+The default Jenkins line is 2.580.x LTS, with a Java 21 toolchain — see [Changing the Jenkins LTS line](#changing-the-jenkins-lts-line) to target a different version.
 
 ## Source layout
 
@@ -77,8 +77,8 @@ All properties have sensible defaults and are optional.
 ```kotlin
 sharedLibrary {
     jenkins {
-        version = "2.528.3"                         // Jenkins core version (default: 2.479.1)
-        bomVersion = "6398.v1d26a_dd495e2"          // BOM auto-injected into jenkinsPlugin
+        version = "2.541.3"                         // Jenkins core version (default: 2.580.3)
+        bomVersion = "6364.v16b_76a_4023c7"          // BOM auto-injected into jenkinsPlugin
     }
     plugins {
         plugin("org.jenkins-ci.plugins:git")        // additional Jenkins plugins
@@ -95,7 +95,7 @@ sharedLibrary {
 ```
 
 The Jenkins BOM for the configured LTS line is injected automatically into `jenkinsPlugin` — no explicit `jenkinsPlugin(platform(...))` call is needed.
-The BOM module coordinate is derived from `jenkins.version` (e.g., `2.479.1` → `bom-2.479.x`).
+The BOM module coordinate is derived from `jenkins.version` (e.g., `2.580.3` → `bom-2.580.x`).
 The `plugins {}` block is equivalent to `dependencies { jenkinsPlugin("...") }` — use whichever reads more naturally in your build.
 
 ## Examples
@@ -157,35 +157,35 @@ The default BOM version exists only for the default LTS line.
 ```kotlin
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21) // required from Jenkins 2.555.1
+        languageVersion = JavaLanguageVersion.of(17) // only for a controller that runs on Java 17
     }
 }
 
 sharedLibrary {
     jenkins {
-        version = "2.580.3"
-        bomVersion = "7697.v3f53f37cb_358"
+        version = "2.541.3"
+        bomVersion = "6364.v16b_76a_4023c7"
     }
 }
 ```
 
-The plugin selects the BOM module from `version` (e.g., `2.580.3` → `bom-2.580.x`).
+The plugin selects the BOM module from `version` (e.g., `2.541.3` → `bom-2.541.x`).
 CI starts Jenkins and runs a pipeline with each of these combinations:
 
-| LTS line | `version` | `bomVersion` | Java toolchain |
+| LTS line | `version` | `bomVersion` | Tested Java toolchain |
 |---|---|---|---|
-| 2.479.x (default) | `2.479.1` | `5054.v620b_5d2b_d5e6` | 17 (default) |
-| 2.528.x | `2.528.3` | `6398.v1d26a_dd495e2` | 17 (default) |
-| 2.541.x | `2.541.3` | `6364.v16b_76a_4023c7` | 17 (default) |
+| 2.479.x | `2.479.1` | `5054.v620b_5d2b_d5e6` | 17 |
+| 2.528.x | `2.528.3` | `6398.v1d26a_dd495e2` | 17 |
+| 2.541.x | `2.541.3` | `6364.v16b_76a_4023c7` | 17 |
 | 2.555.x | `2.555.3` | `7280.ve2096dda_41b_9` | 21 |
 | 2.568.x | `2.568.3` | `7697.v3f53f37cb_358` | 21 |
-| 2.580.x | `2.580.3` | `7697.v3f53f37cb_358` | 21 |
+| 2.580.x (default) | `2.580.3` | `7697.v3f53f37cb_358` | 21 (default) |
 
 For 2.555.x, do not use BOM versions `7312` to `7499`.
 With Gradle, they select a `workflow-cps` release that needs Jenkins 2.568, and pipelines fail with `NoClassDefFoundError: jenkins/model/menu/event/Event`.
 
 Jenkins 2.555.1 and later [do not support Java 17](https://www.jenkins.io/doc/book/platform-information/support-policy-java/).
-With the default toolchain, compilation against these lines fails with `class file has wrong version 65.0, should be 61.0`.
+With a Java 17 toolchain, compilation against these lines fails with `class file has wrong version 65.0, should be 61.0`.
 
 ## Additional test suites
 
@@ -252,6 +252,15 @@ testing {
     }
 }
 ```
+
+## Migration to 0.13.0
+
+The default Jenkins version changes from 2.479.1 to 2.580.3, and the default toolchain for your library changes from Java 17 to Java 21.
+Gradle itself can still run on Java 17.
+
+- If you do not set `sharedLibrary { jenkins { ... } }`, install a JDK 21 or let Gradle download it with the [Foojay toolchain resolver](https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention).
+- If your Jenkins controller runs an earlier LTS line, [set `version`, `bomVersion`, and the toolchain](#changing-the-jenkins-lts-line) to agree with it.
+- If your controller runs on Java 17, keep a Java 17 toolchain. With Java 21, tests can pass for code that uses an API that the controller does not have.
 
 ## Migration from 0.10.x
 
