@@ -208,4 +208,46 @@ class SharedLibraryPluginTestSuiteTest :
         }
       }
     }
+
+    describe("consumer-registered Groovy suite compiles") {
+      withData(TestedGradleVersion.all) { gradleVersion ->
+        withBaseProject {
+          buildFile.writeText(
+            """
+            import com.mkobit.jenkins.pipelines.jenkins
+
+            plugins {
+                id("com.mkobit.jenkins.pipelines.shared-library")
+            }
+            testing {
+                suites {
+                    register<JvmTestSuite>("groovyIntegrationTest") {
+                        useJUnit("4.13.2")
+                        jenkins.useTestHarness = true
+                        sources {
+                            groovy.setSrcDirs(listOf("test/groovy-integration/groovy"))
+                        }
+                    }
+                }
+            }
+            """.trimIndent(),
+          )
+          file("test/groovy-integration/groovy/com/example/JenkinsHarnessTest.groovy").writeText(
+            """
+            package com.example
+            import org.junit.Test
+            import org.jvnet.hudson.test.JenkinsRule
+            class JenkinsHarnessTest {
+                @Test
+                void jenkinsTestHarnessTypesAvailable() {
+                    assert JenkinsRule.name == "org.jvnet.hudson.test.JenkinsRule"
+                }
+            }
+            """.trimIndent(),
+          )
+          val result = runner(gradleVersion).withArguments("compileGroovyIntegrationTestGroovy").build()
+          result.task(":compileGroovyIntegrationTestGroovy") shouldNotBeNull { outcome shouldBe TaskOutcome.SUCCESS }
+        }
+      }
+    }
   })
