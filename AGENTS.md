@@ -17,6 +17,9 @@ When you change them, update the Jenkins badges and the LTS table in `README.md`
 
 ## Pull request titles and releases
 
+This repository uses SemVer with `vMAJOR.MINOR.PATCH` tags, not CalVer.
+Do not include it in CalVer changes that cover many repositories.
+
 Release Please reads the squash commit, which takes the pull request title.
 The type controls the changelog, so select it by the effect on plugin users:
 
