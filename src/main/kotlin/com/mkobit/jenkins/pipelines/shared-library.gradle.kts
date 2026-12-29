@@ -12,11 +12,13 @@ import org.gradle.api.plugins.jvm.JvmTestSuite
 import org.gradle.api.plugins.quality.CodeNarc
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.GroovyRuntime
 import org.gradle.api.tasks.compile.GroovyCompile
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.*
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.util.GradleVersion
+import java.util.concurrent.Callable
 import kotlin.io.path.outputStream
 
 plugins {
@@ -550,8 +552,11 @@ val ivy =
 dependencies {
   ivy(SharedLibraryDefaults.IVY_COORDINATES)
 }
+val groovyRuntime = the<GroovyRuntime>()
 tasks.withType<GroovyCompile>().configureEach {
-  groovyClasspath += files(ivy)
+  // Infer the Groovy classpath lazily. For a suite that the build registers, Gradle sets `classpath`
+  // only after this action runs, so `groovyClasspath += ...` would keep a null classpath.
+  groovyClasspath = files(Callable { groovyRuntime.inferGroovyClasspath(classpath) }, ivy)
 }
 
 // Enhanced Classpath Rules (rulesets/jenkins.xml) need Jenkins JARs to resolve
