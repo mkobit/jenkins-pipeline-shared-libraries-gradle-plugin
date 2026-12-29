@@ -2,7 +2,8 @@
 
 ## Java version
 
-The plugin and all examples compile against Java 17 (toolchain) and the test harness targets Java 17+.
+The plugin itself compiles against Java 17, so that Gradle on Java 17 can load it. Do not raise it with the Jenkins defaults.
+Libraries that use the plugin, and all examples, default to a Java 21 toolchain because the default Jenkins requires it.
 When writing tests or examples, use modern Java features by default: text blocks (`"""`), `var`, records, switch expressions, etc.
 
 ## Gradle compatibility matrix

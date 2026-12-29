@@ -27,7 +27,7 @@ plugins {
 
 java {
   toolchain {
-    languageVersion = JavaLanguageVersion.of(17)
+    languageVersion = JavaLanguageVersion.of(SharedLibraryDefaults.JAVA_VERSION)
   }
 }
 

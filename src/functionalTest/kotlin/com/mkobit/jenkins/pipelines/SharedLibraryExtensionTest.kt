@@ -44,7 +44,7 @@ class SharedLibraryExtensionTest :
       withData(TestedGradleVersion.all) { gradleVersion ->
         withBaseProject {
           val result = runner(gradleVersion).withArguments("printDeclaredDeps").build()
-          result.output shouldContain "plugin:org.jenkins-ci.main:jenkins-core:2.479.1"
+          result.output shouldContain "plugin:org.jenkins-ci.main:jenkins-core:2.580.3"
         }
       }
     }
@@ -62,7 +62,7 @@ class SharedLibraryExtensionTest :
         ) {
           val result = runner(gradleVersion).withArguments("printDeclaredDeps").build()
           result.output shouldContain "plugin:org.jenkins-ci.main:jenkins-core:2.123.4"
-          result.output shouldNotContain "plugin:org.jenkins-ci.main:jenkins-core:2.479.1"
+          result.output shouldNotContain "plugin:org.jenkins-ci.main:jenkins-core:2.580.3"
         }
       }
     }
