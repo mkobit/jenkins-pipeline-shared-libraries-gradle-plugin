@@ -38,7 +38,7 @@ import kotlin.io.path.writeText
  * Pass an explicit name if you need a different library name than `project.name`:
  *
  * ```java
- * // Explicit registration (only needed when autoRegisterLibrary = false):
+ * // Explicit registration (only needed when automatic registration is off):
  * GlobalLibraries.get().setLibraries(List.of(LocalLibraryRetriever.implicitLibrary()));
  * GlobalLibraries.get().setLibraries(List.of(LocalLibraryRetriever.implicitLibrary("my-lib")));
  * ```

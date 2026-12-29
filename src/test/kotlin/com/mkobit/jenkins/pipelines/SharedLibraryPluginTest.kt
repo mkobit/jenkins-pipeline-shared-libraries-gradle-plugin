@@ -177,6 +177,7 @@ internal class SharedLibraryPluginTest :
     describe("extension defaults") {
       it("autoRegisterLibrary defaults to true") {
         val ext = project.extensions.getByType(SharedLibraryExtension::class.java)
+        @Suppress("DEPRECATION")
         ext.autoRegisterLibrary.shouldBePresent().shouldBeTrue()
       }
 
