@@ -124,7 +124,7 @@ class SharedLibraryPluginSourceTest :
                 id("com.mkobit.jenkins.pipelines.shared-library")
             }
             dependencies {
-                testImplementation("org.spockframework:spock-core:2.3-groovy-3.0")
+                testImplementation("org.spockframework:spock-core:2.5-groovy-3.0")
             }
             """.trimIndent(),
           )
@@ -173,7 +173,7 @@ class SharedLibraryPluginSourceTest :
                 id("com.mkobit.jenkins.pipelines.shared-library")
             }
             dependencies {
-                integrationTestImplementation("org.spockframework:spock-core:2.3-groovy-3.0")
+                integrationTestImplementation("org.spockframework:spock-core:2.5-groovy-3.0")
             }
             """.trimIndent(),
           )
