@@ -270,21 +270,8 @@ internal class SharedLibraryPluginTest :
         suiteNamed("integrationTest").jenkins.useTestHarness shouldHaveValue true
       }
 
-      it("withJenkins is idempotent — calling twice leaves enabled = true") {
-        val suite = suiteNamed("integrationTest")
-        val sharedLibrary = project.extensions.getByType(SharedLibraryExtension::class.java)
-        @Suppress("DEPRECATION")
-        sharedLibrary.withJenkins(suite)
-        @Suppress("DEPRECATION")
-        sharedLibrary.withJenkins(suite)
-        suite.jenkins.useTestHarness shouldHaveValue true
-      }
-
-      it("integrationTest task has exactly one SharedLibrariesArgumentProvider after double withJenkins call") {
-        val sharedLibrary = project.extensions.getByType(SharedLibraryExtension::class.java)
-        val suite = suiteNamed("integrationTest")
-        @Suppress("DEPRECATION")
-        sharedLibrary.withJenkins(suite)
+      it("integrationTest task has exactly one SharedLibrariesArgumentProvider when the harness is enabled again") {
+        suiteNamed("integrationTest").jenkins.useTestHarness.set(true)
         project.tasks.getByName("integrationTest").shouldBeInstanceOf<Test> {
           it.jvmArgumentProviders.filterIsInstance<SharedLibrariesArgumentProvider>() shouldHaveSize 1
         }

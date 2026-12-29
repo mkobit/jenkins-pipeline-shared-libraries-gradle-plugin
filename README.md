@@ -105,7 +105,7 @@ The [`examples/`](examples/) directory contains standalone Gradle composite buil
 | Example | Demonstrates |
 |---|---|
 | [`basic`](examples/basic) | Minimal plugin apply; JenkinsPipelineUnit unit tests and `JenkinsRule` integration tests |
-| [`additional-test-suites`](examples/additional-test-suites) | Custom third test suite wired via `sharedLibrary.withJenkins()` |
+| [`additional-test-suites`](examples/additional-test-suites) | Custom third test suite wired via `jenkins.useTestHarness = true` |
 | [`explicit-library-name`](examples/explicit-library-name) | `libraryName` override and `implicit = false` |
 | [`junit-groovy`](examples/junit-groovy) | Unit tests written in Groovy using JenkinsPipelineUnit |
 | [`kotest`](examples/kotest) | Kotlin source with Kotest unit and integration test suites |
@@ -189,7 +189,20 @@ With a Java 17 toolchain, compilation against these lines fails with `class file
 
 ## Additional test suites
 
-Register extra suites and opt them into full Jenkins wiring with `withJenkins()`.
+Register extra suites and opt them into full Jenkins wiring with `jenkins.useTestHarness`:
+
+```kotlin
+import com.mkobit.jenkins.pipelines.jenkins
+
+testing {
+    suites {
+        register<JvmTestSuite>("smokeTest") {
+            jenkins.useTestHarness = true
+        }
+    }
+}
+```
+
 This applies the same wiring as the built-in `integrationTest` suite: `jenkins-test-harness`, HPI classpath, WAR path, system properties, JVM `--add-opens` flags, `maxParallelForks = 1`, and heap defaults.
 
 See the [`additional-test-suites`](examples/additional-test-suites) example.
@@ -260,6 +273,7 @@ Gradle itself can still run on Java 17.
 
 - If you do not set `sharedLibrary { jenkins { ... } }`, install a JDK 21 or let Gradle download it with the [Foojay toolchain resolver](https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention).
 - If you write Groovy or Spock tests with Groovy 3, use Groovy 3.0.25 or Spock 2.4 or later. With Spock 2.3, compilation fails with `Unsupported class file major version 65`.
+- Replace `sharedLibrary.withJenkins(this)` with `jenkins.useTestHarness = true` in the test suite, and add `import com.mkobit.jenkins.pipelines.jenkins` to the build script. `withJenkins()` was deprecated in 0.12.0 and is removed.
 - If your Jenkins controller runs an earlier LTS line, [set `version`, `bomVersion`, and the toolchain](#changing-the-jenkins-lts-line) to agree with it.
 - If your controller runs on Java 17, keep a Java 17 toolchain. With Java 21, tests can pass for code that uses an API that the controller does not have.
 
