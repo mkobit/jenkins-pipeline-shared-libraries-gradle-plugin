@@ -31,12 +31,11 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-java@v6.3.0
+      # Use the same setup-gradle version as the build jobs. The cache key prefix depends on
+      # it, and a different prefix makes the release start with an empty Gradle cache.
+      - uses: $/.github/actions/setup-env
         with:
           java-version: '17'
-          distribution: temurin
-
-      - uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Attach artifacts to the draft release
         if: github.event_name == 'push'
