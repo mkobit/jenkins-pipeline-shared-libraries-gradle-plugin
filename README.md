@@ -283,6 +283,21 @@ See the [0.11.0 entry in CHANGELOG.md](CHANGELOG.md) for the full API diff.
 
 ## Troubleshooting
 
+### `OutOfMemoryError` in a large integration test suite
+
+Symptom: the test JVM stops with `Terminating due to java.lang.OutOfMemoryError` after many `JenkinsRule` tests pass.
+Jenkins does not release all the memory of a stopped instance, so each test adds to the heap of the test JVM.
+Start a new JVM after a number of test classes:
+
+```kotlin
+tasks.integrationTest {
+  forkEvery = 5
+}
+```
+
+A smaller number uses less memory, but each new JVM adds start time.
+You can also increase `maxHeapSize`. The default is `2g`.
+
 ### Jenkins WAR not found at runtime
 
 Symptom: `WarExploder` or `JenkinsRule` fails with "WAR not found".
