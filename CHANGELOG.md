@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/compare/v0.12.3...v0.13.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove the deprecated withJenkins function ([#339](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/339))
+* default to Jenkins 2.580.3 and Java 21 ([#335](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/335))
+
+### Features
+
+* default to Jenkins 2.580.3 and Java 21 ([#335](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/335)) ([c86b973](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/c86b9734b654c5c3abc9837bbe89524befbc13b9))
+* remove the deprecated withJenkins function ([#339](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/339)) ([a7f3420](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/a7f3420e6b446bd33ad1cfae1b168e963ea1014d))
+
+
+### Bug fixes
+
+* install Jenkins plugins in the embedded Jenkins so that sh and bat work ([#336](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/336)) ([002ebe5](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/002ebe515aab295d4197663268124413083ae9d7))
+
 ## [0.12.3](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/compare/v0.12.2...v0.12.3) (2026-12-29)
 
 
