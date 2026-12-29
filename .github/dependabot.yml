@@ -68,6 +68,10 @@ updates:
       - dependency-name: "gradle"
       - dependency-name: "gradle-wrapper"
       - dependency-name: "com.gradle.develocity"
+      # Releases from 1611 need Java 21, but the examples run on Java 17 with Jenkins 2.479.1.
+      # examples/version-catalog/gradle/libs.versions.toml holds the same version.
+      - dependency-name: "org.6wind.jenkins:lockable-resources"
+        versions: [">= 1611"]
     groups:
       jetbrains:
         patterns:
