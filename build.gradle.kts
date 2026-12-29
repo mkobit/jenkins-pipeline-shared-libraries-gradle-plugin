@@ -115,7 +115,7 @@ testing {
           systemProperty("test.gradle.version", testMatrix.current)
           systemProperty(
             "test.jenkins.entries",
-            testMatrix.jenkinsLtsEntries.joinToString(",") { "${it.lts}|${it.version}|${it.bomVersion}" },
+            testMatrix.jenkinsLtsEntries.joinToString(",") { "${it.lts}|${it.version}|${it.bomVersion}|${it.javaVersion}" },
           )
           maxParallelForks = 1
           jvmArgumentProviders += CommandLineArgumentProvider { listOf("-Dkotest.framework.parallelism=$kotestParallelism") }
@@ -137,7 +137,7 @@ testing {
                 variant.jenkinsEntries?.let { entries ->
                   systemProperty(
                     "test.jenkins.entries",
-                    entries.joinToString(",") { "${it.lts}|${it.version}|${it.bomVersion}" },
+                    entries.joinToString(",") { "${it.lts}|${it.version}|${it.bomVersion}|${it.javaVersion}" },
                   )
                 }
                 maxParallelForks = 1

@@ -37,6 +37,11 @@ class SharedLibraryPluginJenkinsCompatTest :
       plugins {
           id("com.mkobit.jenkins.pipelines.shared-library")
       }
+      java {
+          toolchain {
+              languageVersion = JavaLanguageVersion.of(${e.javaVersion})
+          }
+      }
       sharedLibrary {
           jenkins {
               version = "${e.jenkinsVersion}"

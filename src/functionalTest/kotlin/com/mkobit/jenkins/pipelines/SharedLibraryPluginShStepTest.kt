@@ -6,9 +6,12 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.gradle.testkit.runner.TaskOutcome
+import org.gradle.util.GradleVersion
 import testsupport.gradle.TestProject
 import testsupport.gradle.TestedGradleVersion
 import testsupport.gradle.withTestProject
+import testsupport.jenkins.JenkinsCompatEntry
+import testsupport.jenkins.TestedJenkinsVersion
 import testsupport.jenkins.jenkinsSettings
 import testsupport.kotest.JenkinsCompat
 import kotlin.io.path.writeText
@@ -17,28 +20,41 @@ class SharedLibraryPluginShStepTest :
   DescribeSpec({
     tags(JenkinsCompat)
 
-    fun withSharedLibraryProject(block: TestProject.() -> Unit) =
-      withTestProject {
-        settingsFile.writeText(jenkinsSettings("sh-step-test"))
-        buildFile.writeText(
-          """
-          plugins {
-              id("com.mkobit.jenkins.pipelines.shared-library")
-          }
-          sharedLibrary {
-              plugins {
-                  plugin("org.jenkins-ci.plugins.workflow:workflow-basic-steps")
-                  plugin("org.jenkins-ci.plugins.workflow:workflow-durable-task-step")
-              }
-          }
-          """.trimIndent(),
-        )
-        block()
-      }
+    val gradleVersion = TestedGradleVersion(GradleVersion.current().version)
+
+    fun withSharedLibraryProject(
+      e: JenkinsCompatEntry,
+      block: TestProject.() -> Unit,
+    ) = withTestProject {
+      settingsFile.writeText(jenkinsSettings("sh-step-test"))
+      buildFile.writeText(
+        """
+        plugins {
+            id("com.mkobit.jenkins.pipelines.shared-library")
+        }
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(${e.javaVersion})
+            }
+        }
+        sharedLibrary {
+            jenkins {
+                version = "${e.jenkinsVersion}"
+                bomVersion = "${e.jenkinsBomVersion}"
+            }
+            plugins {
+                plugin("org.jenkins-ci.plugins.workflow:workflow-basic-steps")
+                plugin("org.jenkins-ci.plugins.workflow:workflow-durable-task-step")
+            }
+        }
+        """.trimIndent(),
+      )
+      block()
+    }
 
     describe("Jenkins pipeline using sh and bat steps") {
-      withData(TestedGradleVersion.all) { gradleVersion ->
-        withSharedLibraryProject {
+      withData(TestedJenkinsVersion.filtered) { jenkins ->
+        withSharedLibraryProject(jenkins.entry) {
           file("vars/runOsCommand.groovy").writeText(
             """
             def call() {
@@ -58,6 +74,9 @@ class SharedLibraryPluginShStepTest :
             """
             package com.example;
 
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+
+            import jenkins.model.Jenkins;
             import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
             import org.jenkinsci.plugins.workflow.job.WorkflowJob;
             import org.jenkinsci.plugins.workflow.job.WorkflowRun;
@@ -68,14 +87,15 @@ class SharedLibraryPluginShStepTest :
             @WithJenkins
             class RunOsCommandTest {
                 @Test
-                void executesPlatformSpecificLogic(JenkinsRule jenkins) throws Exception {
-                    WorkflowJob job = jenkins.createProject(WorkflowJob.class);
+                void executesPlatformSpecificLogic(JenkinsRule rule) throws Exception {
+                    WorkflowJob job = rule.createProject(WorkflowJob.class);
                     job.setDefinition(new CpsFlowDefinition("runOsCommand()", true));
-                    WorkflowRun run = jenkins.buildAndAssertSuccess(job);
+                    WorkflowRun run = rule.buildAndAssertSuccess(job);
+                    assertEquals("${jenkins.entry.jenkinsVersion}", Jenkins.VERSION);
                     if (java.io.File.separatorChar == '/') {
-                        jenkins.assertLogContains("Executing on Unix", run);
+                        rule.assertLogContains("Executing on Unix", run);
                     } else {
-                        jenkins.assertLogContains("Executing on Windows", run);
+                        rule.assertLogContains("Executing on Windows", run);
                     }
                 }
             }

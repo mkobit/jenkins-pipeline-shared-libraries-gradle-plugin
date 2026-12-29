@@ -11,6 +11,9 @@ The CI matrix tests the latest patch of each supported Gradle minor version.
 The list is `gradleVersions` in `build-logic/src/main/kotlin/TestMatrix.kt`.
 When you change the list or bump the wrapper, keep the list and the Gradle badges in `README.md` in agreement.
 
+The Jenkins lines are `jenkinsLtsEntries` in the same file.
+When you change them, update the Jenkins badges and the LTS table in `README.md`.
+
 ## Pull request titles and releases
 
 Release Please reads the squash commit, which takes the pull request title.

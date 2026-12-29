@@ -6,6 +6,7 @@ data class JenkinsCompatEntry(
   val jenkinsLts: String,
   val jenkinsVersion: String,
   val jenkinsBomVersion: String,
+  val javaVersion: Int,
 )
 
 data class TestedJenkinsVersion(
@@ -19,8 +20,8 @@ data class TestedJenkinsVersion(
         .getProperty("test.jenkins.entries")
         ?.split(",")
         ?.map { raw ->
-          val (lts, version, bom) = raw.split("|")
-          TestedJenkinsVersion(JenkinsCompatEntry(lts, version, bom))
+          val (lts, version, bom, java) = raw.split("|")
+          TestedJenkinsVersion(JenkinsCompatEntry(lts, version, bom, java.toInt()))
         }
         ?: emptyList()
 
