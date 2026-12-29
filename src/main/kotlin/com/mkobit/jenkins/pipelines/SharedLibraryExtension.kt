@@ -142,7 +142,9 @@ abstract class SharedLibraryExtension
           "The plugin registers the library automatically. Will be removed in 0.15.0.",
       level = DeprecationLevel.WARNING,
     )
-    val autoRegisterLibrary: Property<Boolean>
+    // `open`, because Gradle calls the getter of a final property when it creates the extension.
+    // Then every build would get the report.
+    open val autoRegisterLibrary: Property<Boolean>
       get() {
         problems.reporter.report(AUTO_REGISTER_LIBRARY_DEPRECATED_ID) {
           severity(Severity.WARNING)
