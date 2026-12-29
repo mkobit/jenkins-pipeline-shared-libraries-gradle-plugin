@@ -3,6 +3,10 @@ package com.mkobit.jenkins.pipelines
 import org.gradle.api.Action
 import org.gradle.api.Project
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.problems.ProblemGroup
+import org.gradle.api.problems.ProblemId
+import org.gradle.api.problems.Problems
+import org.gradle.api.problems.Severity
 import org.gradle.api.provider.Property
 import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.property
@@ -20,7 +24,6 @@ import javax.inject.Inject
  *         bomVersion = "3463.v23b_7bb_b_b_66d5"
  *     }
  *     pipelineUnitVersion = "1.29"
- *     autoRegisterLibrary = true
  *     implicit = true
  *     plugins {
  *         plugin("org.jenkins-ci.plugins.workflow:workflow-multibranch")
@@ -46,6 +49,7 @@ abstract class SharedLibraryExtension
   constructor(
     objects: ObjectFactory,
     project: Project,
+    private val problems: Problems,
   ) {
     val jenkins: JenkinsVersions =
       objects.newInstance<JenkinsVersions>().also {
@@ -113,8 +117,9 @@ abstract class SharedLibraryExtension
      *
      * Jenkins requires every registered library to contain at least one of `src/` or `vars/`;
      * a `resources/`-only library is rejected at runtime. A project that's purely an aggregator
-     * of peers needs to either ship an own `src/` or `vars/` file or disable self-registration
-     * by setting `autoRegisterLibrary = false`.
+     * of peers needs to either ship an own `src/` or `vars/` file or disable automatic
+     * registration by setting the `test.library.auto.register` system property to `false`
+     * on the test task.
      */
     val libraryName: Property<String> =
       objects.property<String>().convention(project.name)
@@ -124,14 +129,34 @@ abstract class SharedLibraryExtension
      * annotation processor so Jenkins auto-registers the shared library at embedded Jenkins startup.
      * No explicit `GlobalLibraries.get().setLibraries(...)` call is needed in test code.
      *
-     * Set to `false` to revert to the manual registration pattern:
+     * To turn off registration in an exceptional case, set the system property on the test task:
      * ```kotlin
-     * sharedLibrary {
-     *     autoRegisterLibrary = false
+     * tasks.integrationTest {
+     *     systemProperty("test.library.auto.register", "false")
      * }
      * ```
      */
-    val autoRegisterLibrary: Property<Boolean> =
+    @Deprecated(
+      message =
+        "Remove this setting and the manual GlobalLibraries.get().setLibraries(...) calls. " +
+          "The plugin registers the library automatically. Will be removed in 0.15.0.",
+      level = DeprecationLevel.WARNING,
+    )
+    // `open`, because Gradle calls the getter of a final property when it creates the extension.
+    // Then every build would get the report.
+    open val autoRegisterLibrary: Property<Boolean>
+      get() {
+        problems.reporter.report(AUTO_REGISTER_LIBRARY_DEPRECATED_ID) {
+          severity(Severity.WARNING)
+          details("sharedLibrary.autoRegisterLibrary is deprecated and will be removed in 0.15.0.")
+          solution("Remove the setting and the manual GlobalLibraries.get().setLibraries(...) calls.")
+          solution("To turn off registration, set the test.library.auto.register system property to false.")
+        }
+        return autoRegister
+      }
+
+    /** Backs [autoRegisterLibrary], so that the plugin can read the value without the deprecation report. */
+    internal val autoRegister: Property<Boolean> =
       objects.property<Boolean>().convention(true)
 
     /**
@@ -163,4 +188,11 @@ abstract class SharedLibraryExtension
      */
     val maxParallelJenkinsTests: Property<Int> =
       objects.property<Int>().convention(1)
+
+    companion object {
+      private val GROUP =
+        ProblemGroup.create("com.mkobit.jenkins.pipelines", "Jenkins Pipeline Shared Libraries")
+      private val AUTO_REGISTER_LIBRARY_DEPRECATED_ID =
+        ProblemId.create("auto-register-library-deprecated", "sharedLibrary.autoRegisterLibrary is deprecated", GROUP)
+    }
   }

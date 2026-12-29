@@ -305,7 +305,7 @@ val generateLocalLibraryFiles =
     description = "Generates LocalLibraryRetriever and SharedLibraryAutoRegistrar source files"
     javaOutputDir = layout.buildDirectory.dir("generated-src/localLibraryRetriever/java")
     resourcesOutputDir = layout.buildDirectory.dir("generated-src/localLibraryRetriever/resources")
-    generateAutoRegistrar = sharedLibrary.autoRegisterLibrary
+    generateAutoRegistrar = sharedLibrary.autoRegister
   }
 
 // Dedicated source set for generated helper classes (LocalLibraryRetriever,

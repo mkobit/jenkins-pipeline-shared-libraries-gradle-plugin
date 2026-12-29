@@ -89,7 +89,6 @@ sharedLibrary {
     }
     pipelineUnitVersion = "1.29"                    // JenkinsPipelineUnit version (test suite)
     libraryName = "my-shared-lib"                   // Jenkins library name (default: project.name)
-    autoRegisterLibrary = true                      // generate SharedLibraryAutoRegistrar (default: true)
     implicit = true                                 // register library as implicit (default: true)
 }
 ```
@@ -263,6 +262,20 @@ testing {
             }
         }
     }
+}
+```
+
+## Migration to 0.14.0
+
+`sharedLibrary.autoRegisterLibrary` is deprecated and will be removed in 0.15.0.
+Remove the setting, and remove the `GlobalLibraries.get().setLibraries(...)` calls from your tests.
+The plugin registers your library and its peers automatically.
+
+To turn off automatic registration in an exceptional case, set the system property on the test task:
+
+```kotlin
+tasks.integrationTest {
+    systemProperty("test.library.auto.register", "false")
 }
 ```
 
