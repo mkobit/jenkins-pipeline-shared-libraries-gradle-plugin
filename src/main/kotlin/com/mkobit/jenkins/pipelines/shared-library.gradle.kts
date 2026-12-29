@@ -70,6 +70,12 @@ val hpiFiles: Provider<FileCollection> =
       .artifactFiles
       .filter { it.name.endsWith(".hpi") || it.name.endsWith(".jpi") }
   }
+val prepareJenkinsTestPlugins =
+  tasks.register<PrepareJenkinsTestPlugins>("prepareJenkinsTestPlugins") {
+    description = "Lays out Jenkins plugins for installation in the embedded Jenkins"
+    pluginArchives.from(hpiFiles)
+    destinationDir = layout.buildDirectory.dir("jenkins-test-plugins")
+  }
 val jenkinsWarFile: Provider<File> =
   jenkinsWar.map { cfg -> cfg.files.single { it.extension == "war" } }
 
@@ -397,6 +403,7 @@ testing.suites.withType<JvmTestSuite>().configureEach {
   val unitTestTaskProvider = tasks.test
   val capturedJenkinsTestSuiteService = jenkinsTestSuiteService
   val capturedHpiFiles = hpiFiles
+  val capturedTestPluginsDir = prepareJenkinsTestPlugins.flatMap { it.destinationDir }
   val capturedGroovyAllRuntime = groovyAllRuntime
   val capturedJenkinsWarFile = jenkinsWarFile
 
@@ -488,6 +495,7 @@ testing.suites.withType<JvmTestSuite>().configureEach {
       // HPI archives require attribute-based resolution (artifactType=hpi) set up at the
       // project level — must be added via classpath += rather than suite.dependencies.
       classpath += files(capturedHpiFiles)
+      classpath += files(capturedTestPluginsDir)
       // groovy-all:2.4 is required by CpsFlowDefinition at runtime. classpath += bypasses
       // version-conflict resolution intentionally: without it, Gradle would prefer groovy:3.x.
       classpath += files(capturedGroovyAllRuntime)
