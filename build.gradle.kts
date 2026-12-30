@@ -39,6 +39,15 @@ gradlePlugin {
         }
       }
     }
+    register("jenkinsIntegration") {
+      id = "com.mkobit.jenkins.pipelines.jenkins-integration"
+      implementationClass = "com.mkobit.jenkins.pipelines.JenkinsIntegrationPlugin"
+      displayName = "Jenkins Pipeline integration"
+      description =
+        "DEPRECATED: not maintained since 0.10.1, and removed from this project in 0.11.0. " +
+        "There is no replacement for its tasks. To develop and test shared libraries, use com.mkobit.jenkins.pipelines.shared-library."
+      tags = listOf("jenkins", "pipeline")
+    }
   }
 }
 
