@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/compare/v0.13.0...v0.14.0) (2027-01-01)
+
+
+### Features
+
+* Add the deprecated Jenkins integration plugin ([e8fbbf3](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/e8fbbf363d2a6006e66d34b56803ef09470bf482))
+* deprecate autoRegisterLibrary ([#343](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/343)) ([b1a1b7c](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/b1a1b7cf4abc1f6e933cba623a03fd6438ce19f4))
+
+
+### Bug fixes
+
+* compile Groovy sources in test suites that the build registers ([#346](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/346)) ([e439fa3](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/e439fa3ce43b16d174a233466353df403d3dbe9d))
+
+
+### Documentation
+
+* show how to run Spock tests with sandbox=true ([#344](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/344)) ([18a5425](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/18a54252571771fc24053c04c1e41e2cdd1e5432))
+* state that the jenkins-integration plugin was removed ([#349](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/349)) ([892fabd](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/892fabdc1435642669833c9022a3b914393f38d4))
+* tell how to prevent OutOfMemoryError in large test suites ([#347](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/issues/347)) ([356769b](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/commit/356769b2a4dcd75a4033b1da42a569faf9f02643))
+
 ## [0.13.0](https://github.com/mkobit/jenkins-pipeline-shared-libraries-gradle-plugin/compare/v0.12.3...v0.13.0) (2026-12-29)
 
 
