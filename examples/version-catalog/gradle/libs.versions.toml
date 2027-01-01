@@ -4,7 +4,7 @@ jenkins-bom = "7697.v3f53f37cb_358"
 pipeline-unit = "1.29"
 
 [libraries]
-jenkins-plugins-input = { module = "org.jenkins-ci.plugins:pipeline-input-step", version = "568.v0c9db_2652741" }
+jenkins-plugins-input = { module = "org.jenkins-ci.plugins:pipeline-input-step", version = "569.v0f8e151653c2" }
 jenkins-plugins-lock = { module = "org.6wind.jenkins:lockable-resources", version = "1615.vda_dd7556473b_" }
 jenkins-plugins-milestone = { module = "org.jenkins-ci.plugins:pipeline-milestone-step", version = "152.v6e22b_8cfc66c" }
 jenkins-plugins-stage = { module = "org.jenkins-ci.plugins:pipeline-stage-step", version = "345.va_96187909426" }
