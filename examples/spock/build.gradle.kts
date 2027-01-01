@@ -26,7 +26,7 @@ testing {
             }
             dependencies {
                 // The plugin supplies Groovy 2.4.21.
-                implementation("org.spockframework:spock-core:1.3-groovy-2.4") {
+                implementation("org.spockframework:spock-core:2.5-groovy-2.5") {
                     exclude(group = "org.codehaus.groovy")
                 }
             }
